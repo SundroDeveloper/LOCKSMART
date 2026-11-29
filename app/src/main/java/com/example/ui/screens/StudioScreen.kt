@@ -3,6 +3,7 @@ package com.example.ui.screens
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -39,8 +40,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -51,10 +50,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.R
 import com.example.ui.components.ArtTabPanel
 import com.example.ui.components.ClockTabPanel
 import com.example.ui.components.ColorPickerSheet
@@ -111,10 +116,22 @@ fun StudioScreen(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
           .weight(1f)
-          .clip(RoundedCornerShape(10.dp))
+          .clip(RoundedCornerShape(14.dp))
+          .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.72f))
+          .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.75f), RoundedCornerShape(14.dp))
           .clickable { showRenameDialog = true }
-          .padding(horizontal = 6.dp, vertical = 4.dp)
+          .padding(horizontal = 8.dp, vertical = 6.dp)
       ) {
+        Image(
+          painter = painterResource(id = R.drawable.ic_app_emblem),
+          contentDescription = "LockCraft Studio logo",
+          contentScale = ContentScale.Crop,
+          modifier = Modifier
+            .size(26.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .border(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.55f), RoundedCornerShape(8.dp))
+        )
+        Spacer(Modifier.width(8.dp))
         Text(
           setup.name,
           style = MaterialTheme.typography.titleMedium,
@@ -127,42 +144,54 @@ fun StudioScreen(
           Icons.Rounded.Edit,
           contentDescription = "Rename setup",
           modifier = Modifier.size(14.dp),
-          tint = MaterialTheme.colorScheme.onSurfaceVariant
+          tint = MaterialTheme.colorScheme.secondary
         )
       }
 
+      Spacer(Modifier.width(6.dp))
+
       Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp)
+        horizontalArrangement = Arrangement.spacedBy(2.dp)
       ) {
-        IconButton(onClick = { viewModel.undo() }, enabled = canUndo, modifier = Modifier.size(40.dp)) {
-          Icon(Icons.AutoMirrored.Rounded.Undo, contentDescription = "Undo")
+        IconButton(onClick = { viewModel.undo() }, enabled = canUndo, modifier = Modifier.size(38.dp)) {
+          Icon(Icons.AutoMirrored.Rounded.Undo, contentDescription = "Undo", modifier = Modifier.size(19.dp))
         }
-        IconButton(onClick = { viewModel.redo() }, enabled = canRedo, modifier = Modifier.size(40.dp)) {
-          Icon(Icons.AutoMirrored.Rounded.Redo, contentDescription = "Redo")
+        IconButton(onClick = { viewModel.redo() }, enabled = canRedo, modifier = Modifier.size(38.dp)) {
+          Icon(Icons.AutoMirrored.Rounded.Redo, contentDescription = "Redo", modifier = Modifier.size(19.dp))
         }
         FilledTonalIconButton(
           onClick = { viewModel.toggleAodPreview() },
-          modifier = Modifier.size(40.dp).testTag("aod_toggle_button")
+          modifier = Modifier.size(38.dp).testTag("aod_toggle_button")
         ) {
           Icon(
             Icons.Rounded.DarkMode,
             contentDescription = "Toggle AOD Preview",
+            modifier = Modifier.size(18.dp),
             tint = if (setup.effectsConfig.aodPreviewMode) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurface
           )
         }
-        IconButton(onClick = { viewModel.saveCurrentSetup() }, modifier = Modifier.size(40.dp).testTag("save_setup_btn")) {
-          Icon(Icons.Rounded.Bookmark, contentDescription = "Save setup")
+        IconButton(onClick = { viewModel.saveCurrentSetup() }, modifier = Modifier.size(38.dp).testTag("save_setup_btn")) {
+          Icon(Icons.Rounded.Bookmark, contentDescription = "Save setup", modifier = Modifier.size(19.dp))
         }
-        Button(
-          onClick = { showExportSheet = true },
-          contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
-          modifier = Modifier.height(36.dp).testTag("apply_export_button"),
-          shape = RoundedCornerShape(10.dp)
+        Box(
+          modifier = Modifier
+            .height(36.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(
+              Brush.horizontalGradient(
+                listOf(MaterialTheme.colorScheme.secondary, MaterialTheme.colorScheme.primary)
+              )
+            )
+            .clickable { showExportSheet = true }
+            .padding(horizontal = 12.dp)
+            .testTag("apply_export_button"),
+          contentAlignment = Alignment.Center
         ) {
-          Icon(Icons.Rounded.Wallpaper, contentDescription = null, modifier = Modifier.size(16.dp))
-          Spacer(Modifier.width(4.dp))
-          Text("Apply", style = MaterialTheme.typography.labelLarge)
+          Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Icon(Icons.Rounded.Wallpaper, contentDescription = null, modifier = Modifier.size(15.dp), tint = Color.White)
+            Text("Apply", style = MaterialTheme.typography.labelLarge, color = Color.White, fontWeight = FontWeight.Bold)
+          }
         }
       }
     }
@@ -310,32 +339,75 @@ private fun StudioControlPanel(
   onPickCustomPhoto: () -> Unit,
   onOpenColorPicker: (String, Long, (Long) -> Unit) -> Unit
 ) {
+  val dockShape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)
   Surface(
     modifier = modifier
-      .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
-      .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.7f), RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)),
-    color = MaterialTheme.colorScheme.surface
+      .clip(dockShape)
+      .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f), dockShape),
+    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f)
   ) {
     Column(modifier = Modifier.fillMaxSize()) {
-      TabRow(
-        selectedTabIndex = activeTab.ordinal,
-        containerColor = MaterialTheme.colorScheme.surface,
-        contentColor = MaterialTheme.colorScheme.secondary
+      Row(
+        modifier = Modifier
+          .fillMaxWidth()
+          .padding(horizontal = 10.dp, vertical = 8.dp)
+          .clip(RoundedCornerShape(16.dp))
+          .background(MaterialTheme.colorScheme.background.copy(alpha = 0.72f))
+          .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.7f), RoundedCornerShape(16.dp))
+          .padding(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
       ) {
         StudioTab.entries.forEach { tab ->
+          val selected = activeTab == tab
           val icon = when (tab) {
             StudioTab.CLOCK -> Icons.Rounded.Schedule
             StudioTab.LAYERS -> Icons.Rounded.Layers
             StudioTab.ART -> Icons.Rounded.Palette
             StudioTab.FX -> Icons.Rounded.AutoAwesome
           }
-          Tab(
-            selected = activeTab == tab,
-            onClick = { onSelectTab(tab) },
-            icon = { Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp)) },
-            text = { Text(tab.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-            modifier = Modifier.testTag("studio_tab_${tab.name.lowercase()}")
-          )
+          Row(
+            modifier = Modifier
+              .weight(1f)
+              .clip(RoundedCornerShape(12.dp))
+              .then(
+                if (selected) {
+                  Modifier
+                    .background(
+                      Brush.horizontalGradient(
+                        listOf(
+                          MaterialTheme.colorScheme.secondaryContainer,
+                          MaterialTheme.colorScheme.primaryContainer
+                        )
+                      )
+                    )
+                    .border(
+                      1.dp,
+                      MaterialTheme.colorScheme.secondary.copy(alpha = 0.65f),
+                      RoundedCornerShape(12.dp)
+                    )
+                } else Modifier
+              )
+              .clickable { onSelectTab(tab) }
+              .padding(vertical = 8.dp, horizontal = 4.dp)
+              .testTag("studio_tab_${tab.name.lowercase()}"),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+          ) {
+            Icon(
+              icon,
+              contentDescription = null,
+              modifier = Modifier.size(16.dp),
+              tint = if (selected) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(Modifier.width(4.dp))
+            Text(
+              tab.label,
+              style = MaterialTheme.typography.labelMedium,
+              color = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+              maxLines = 1,
+              overflow = TextOverflow.Ellipsis
+            )
+          }
         }
       }
 
