@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">LockCraft Studio</string>
+    <string name="nav_studio">Studio</string>
+    <string name="nav_sticker_lab">Sticker Lab</string>
+    <string name="nav_gallery">Setups</string>
+    <string name="action_save">Save</string>
+    <string name="action_apply_export">Apply</string>
+    <string name="action_undo">Undo</string>
+    <string name="action_redo">Redo</string>
+    <string name="aod_preview">AOD</string>
+    <string name="tab_clock">Clock</string>
+    <string name="tab_layers">Layers</string>
+    <string name="tab_art">Art &amp; BG</string>
+    <string name="tab_fx">Display FX</string>
+</resources>

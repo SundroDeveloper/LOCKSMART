@@ -1,0 +1,6 @@
+{
+  "name": "LockCraft Studio",
+  "description": "Custom lock screen clock, layered sticker, and procedural wallpaper setup designer.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
