@@ -7,7 +7,7 @@ on:
 
 jobs:
   build:
-    name: Build Debug APK & Bundle
+    name: Build APK & Play Store AAB
     runs-on: ubuntu-latest
 
     steps:
@@ -36,17 +36,33 @@ jobs:
               -dname "CN=Android Debug,O=Android,C=US"
           fi
 
-      - name: Build APK & App Bundle
-        run: gradle :app:assembleDebug :app:bundleDebug --no-daemon
+      - name: Build Debug APK
+        run: gradle :app:assembleDebug --no-daemon
 
-      - name: Upload APK artifact
+      - name: Upload Debug APK
         uses: actions/upload-artifact@v4
         with:
           name: LockCraftStudio-APK
           path: app/build/outputs/apk/debug/*.apk
 
-      - name: Upload AAB artifact
+      - name: Decode Release Keystore (if configured)
+        if: ${{ secrets.KEYSTORE_BASE64 != '' && secrets.STORE_PASSWORD != '' && secrets.KEY_PASSWORD != '' }}
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          echo "$KEYSTORE_B64" | tr -d '\n\r ' | base64 -d > my-upload-key.jks
+
+      - name: Build Signed Release AAB for Google Play
+        if: ${{ secrets.KEYSTORE_BASE64 != '' && secrets.STORE_PASSWORD != '' && secrets.KEY_PASSWORD != '' }}
+        env:
+          KEYSTORE_PATH: ${{ github.workspace }}/my-upload-key.jks
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: gradle :app:bundleRelease --no-daemon
+
+      - name: Upload Signed Release AAB
+        if: ${{ secrets.KEYSTORE_BASE64 != '' && secrets.STORE_PASSWORD != '' && secrets.KEY_PASSWORD != '' }}
         uses: actions/upload-artifact@v4
         with:
-          name: LockCraftStudio-AAB
-          path: app/build/outputs/bundle/debug/*.aab
+          name: LockCraftStudio-PlayStore-Release-AAB
+          path: app/build/outputs/bundle/release/*.aab
