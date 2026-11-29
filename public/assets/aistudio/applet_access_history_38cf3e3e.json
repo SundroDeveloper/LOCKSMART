@@ -1,0 +1,14 @@
+{
+  "applets": [{
+    "lastAccessTime": "2026-11-29T08:15:25.132843Z",
+    "firstAccessTime": "2026-11-29T08:15:25.132843Z",
+    "source": {
+      "sourceType": "SPANNER",
+      "spanner": {
+        "id": "f562ba5a-bd0a-40a1-b85b-75162b986d40"
+      }
+    },
+    "name": "LockCraft Studio",
+    "description": "Custom lock screen clock, layered sticker, and procedural wallpaper setup designer."
+  }]
+}
